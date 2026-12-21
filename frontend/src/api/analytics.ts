@@ -95,6 +95,8 @@ export type SecurityEvent = {
   anomaly_score?: string | null;
   source_ip: string | null;
   destination_ip: string | null;
+  source_port?: number | null;
+  destination_port?: number | null;
   protocol: string | null;
   context_note?: string | null;
   explanation: string;

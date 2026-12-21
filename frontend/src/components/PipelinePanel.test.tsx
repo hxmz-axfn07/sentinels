@@ -123,6 +123,50 @@ describe("pipeline panel", () => {
       "Persisted flows are incomplete.",
     );
   });
+
+  it("preselects all persisted stages when a trained model is available", async () => {
+    vi.mocked(getModels).mockResolvedValue({
+      items: [
+        {
+          id: 9,
+          model_version: "demo-model-version",
+          algorithm: "IsolationForest",
+          feature_schema_version: "flow-v1",
+          feature_names: [],
+          active_feature_names: [],
+          preprocessing_config: {},
+          isolation_forest_config: {},
+          random_seed: 42,
+          training_analysis_ids: [3],
+          training_sample_count: 20,
+          training_population_count: 20,
+          sklearn_version: "1.5.0",
+          status: "ready",
+          created_at: "2026-11-16T00:00:00Z",
+          trained_at: "2026-11-16T00:00:00Z",
+        },
+      ],
+      total: 1,
+      offset: 0,
+      limit: 100,
+    });
+    vi.mocked(startPipeline).mockResolvedValue(completedRun());
+    render(
+      <MemoryRouter>
+        <PipelinePanel
+          analysis={analysis}
+          detectionSummary={detectionSummary}
+        />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Run ML inference")).toBeChecked(),
+    );
+    expect(screen.getByLabelText("Create hybrid assessment")).toBeChecked();
+    expect(screen.getByLabelText("Pipeline model")).toHaveValue("9");
+    expect(screen.getByText(/Upload parses packets only/)).toBeInTheDocument();
+  });
 });
 
 function completedRun(): PipelineRun {

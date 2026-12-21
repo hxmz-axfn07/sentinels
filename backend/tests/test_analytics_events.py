@@ -99,6 +99,8 @@ def test_event_feed_filters_pages_and_returns_source_evidence(analytics_client: 
     ml = analytics_client.get("/api/v1/events/ml_anomaly:1")
     assert ml.status_code == 200
     assert ml.json()["event"]["severity"] is None
+    assert ml.json()["event"]["source_port"] == 51_500
+    assert ml.json()["event"]["destination_port"] == 443
     assert ml.json()["evidence"]["anomaly_score"] == "0.250000000000"
     hybrid = analytics_client.get("/api/v1/events/hybrid_assessment:1")
     assert hybrid.status_code == 200

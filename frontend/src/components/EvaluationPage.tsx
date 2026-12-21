@@ -654,7 +654,7 @@ function EvaluationReport({
                           ? key === "count"
                             ? distribution[key]
                             : distribution[key]!.toFixed(4)
-                          : "Undefined"}
+                          : "Unavailable"}
                       </td>
                     ),
                   )}
@@ -781,5 +781,5 @@ function percentValue(value: number | number[][] | null) {
 function percent(value: number | number[][] | null | undefined) {
   return typeof value === "number"
     ? `${(value * 100).toFixed(1)}%`
-    : "Undefined";
+    : "Unavailable";
 }

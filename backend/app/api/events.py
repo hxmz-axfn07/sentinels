@@ -265,6 +265,8 @@ def get_security_event(
             anomaly_score=str(result.anomaly_score),
             source_ip=flow.first_packet_source_ip,
             destination_ip=flow.first_packet_destination_ip,
+            source_port=flow.first_packet_source_port,
+            destination_port=flow.first_packet_destination_port,
             protocol=flow.protocol_name,
             explanation="Flow marked anomalous relative to the selected model.",
             model_id=result.model_id,

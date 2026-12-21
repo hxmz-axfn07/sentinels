@@ -776,11 +776,41 @@ export default function MonitoringAnalytics({
                   <h3 className="mt-2 text-lg font-semibold">
                     {detail.event.explanation}
                   </h3>
+                  <p className="mt-2 font-mono text-xs text-slate-300">
+                    {detail.event.source_ip ?? "Source unavailable"}
+                    {detail.event.source_port == null
+                      ? ""
+                      : `:${detail.event.source_port}`}
+                    {" → "}
+                    {detail.event.destination_ip ?? "Destination unavailable"}
+                    {detail.event.destination_port == null
+                      ? ""
+                      : `:${detail.event.destination_port}`}
+                    {detail.event.protocol ? ` · ${detail.event.protocol}` : ""}
+                  </p>
                   <p className="mt-2 text-xs text-slate-400">
                     Analysis #{detail.event.analysis_id} ·{" "}
                     {detail.event.timestamp_label}:{" "}
                     {formatTimestamp(detail.event.recorded_at)}
                   </p>
+                  <p className="mt-2 text-xs text-slate-400">
+                    Severity: {detail.event.severity ?? "Unavailable"}
+                    {detail.event.rule_id
+                      ? ` · Rule ${detail.event.rule_id}`
+                      : ""}
+                    {detail.event.risk_score !== null
+                      ? ` · Risk score ${detail.event.risk_score}`
+                      : ""}
+                    {detail.event.anomaly_score !== null
+                      ? ` · Anomaly score ${detail.event.anomaly_score}`
+                      : ""}
+                  </p>
+                  {detail.event.event_type === "ml_anomaly" && (
+                    <p className="mt-2 text-xs text-slate-500">
+                      Feature contributions are unavailable; this record
+                      provides the persisted model score and flow reference.
+                    </p>
+                  )}
                 </div>
                 {view !== "event" && (
                   <button

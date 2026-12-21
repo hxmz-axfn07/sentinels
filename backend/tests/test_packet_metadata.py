@@ -10,7 +10,7 @@ from app.services.packet_metadata import extract_packet_metadata, read_packet_me
 
 def test_extracts_ipv4_tcp_flags_ports_timestamp_and_length() -> None:
     packet = (
-        Ether()
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
         / IP(src="192.0.2.4", dst="198.51.100.3")
         / TCP(sport=50123, dport=443, flags="SA")
         / Raw(load=b"payload-not-persisted")
@@ -32,7 +32,11 @@ def test_extracts_ipv4_tcp_flags_ports_timestamp_and_length() -> None:
 
 
 def test_extracts_ipv6_udp_without_tcp_flags() -> None:
-    packet = Ether() / IPv6(src="2001:db8::1", dst="2001:db8::2") / UDP(sport=53, dport=5353)
+    packet = (
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IPv6(src="2001:db8::1", dst="2001:db8::2")
+        / UDP(sport=53, dport=5353)
+    )
 
     metadata = extract_packet_metadata(packet, 1)
 
@@ -46,7 +50,12 @@ def test_extracts_ipv6_udp_without_tcp_flags() -> None:
 
 
 def test_extracts_icmp_without_ports() -> None:
-    metadata = extract_packet_metadata(Ether() / IP() / ICMP(type=8, code=0), 1)
+    metadata = extract_packet_metadata(
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IP()
+        / ICMP(type=8, code=0),
+        1,
+    )
 
     assert metadata.transport_protocol == "ICMP"
     assert metadata.source_port is None
@@ -55,7 +64,12 @@ def test_extracts_icmp_without_ports() -> None:
 
 
 def test_extracts_icmpv6_without_ports() -> None:
-    metadata = extract_packet_metadata(Ether() / IPv6() / ICMPv6EchoRequest(), 1)
+    metadata = extract_packet_metadata(
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IPv6()
+        / ICMPv6EchoRequest(),
+        1,
+    )
 
     assert metadata.transport_protocol == "ICMPv6"
     assert metadata.source_port is None
@@ -64,7 +78,11 @@ def test_extracts_icmpv6_without_ports() -> None:
 
 
 def test_handles_non_ip_packet_without_inventing_addresses_or_ports() -> None:
-    metadata = extract_packet_metadata(Ether() / ARP(psrc="192.0.2.10", pdst="192.0.2.1"), 1)
+    metadata = extract_packet_metadata(
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / ARP(psrc="192.0.2.10", pdst="192.0.2.1"),
+        1,
+    )
 
     assert metadata.network_protocol == "ARP"
     assert metadata.source_ip == "192.0.2.10"
@@ -91,8 +109,16 @@ def test_reader_preserves_packet_order_and_timestamps(tmp_path) -> None:
     from scapy.utils import wrpcap
 
     path = tmp_path / "ordered.pcap"
-    first = Ether() / IP(dst="192.0.2.1") / UDP(dport=1000)
-    second = Ether() / IP(dst="192.0.2.2") / UDP(dport=2000)
+    first = (
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IP(dst="192.0.2.1")
+        / UDP(dport=1000)
+    )
+    second = (
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IP(dst="192.0.2.2")
+        / UDP(dport=2000)
+    )
     first.time = Decimal("1700000000.100001")
     second.time = Decimal("1700000000.100002")
     wrpcap(str(path), [first, second])

@@ -18,6 +18,8 @@ class SecurityEventRead(BaseModel):
     anomaly_score: str | None = None
     source_ip: str | None
     destination_ip: str | None
+    source_port: int | None = None
+    destination_port: int | None = None
     protocol: str | None
     context_note: str | None = None
     explanation: str

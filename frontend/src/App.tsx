@@ -559,12 +559,24 @@ export function SentinelApplication() {
                         ? overview.ml_anomaly_count
                         : "—"
                     }
-                    detail={`${overview.ml_analysis_count} analyses with inference results`}
+                    detail={
+                      overview.ml_analysis_count > 0
+                        ? `${overview.ml_analysis_count} analyses with inference results`
+                        : "Unavailable until model inference completes"
+                    }
                   />
                   <Metric
                     label="Hybrid assessments"
-                    value={overview.hybrid_assessment_count || "—"}
-                    detail="Latest assessment per analysis"
+                    value={
+                      overview.hybrid_assessment_count > 0
+                        ? overview.hybrid_assessment_count
+                        : "—"
+                    }
+                    detail={
+                      overview.hybrid_assessment_count > 0
+                        ? "Latest assessment per analysis"
+                        : "Unavailable until a hybrid assessment completes"
+                    }
                   />
                   <Metric
                     label="High/Critical rule findings"
@@ -602,7 +614,9 @@ export function SentinelApplication() {
                       )}
                     </div>
                     <p className="mt-3 text-xs text-slate-500">
-                      Missing assessments are not represented as normal or safe.
+                      Counts include completed assessments only. An all-zero
+                      distribution means assessments completed with no risk
+                      groups; missing assessments are unavailable, not safe.
                     </p>
                   </div>
                   <div className="rounded-2xl border border-line bg-panel/70 p-5">

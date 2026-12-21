@@ -47,15 +47,19 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[TestCli
 
 def synthetic_packets() -> list[Ether]:
     tcp = (
-        Ether()
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
         / IP(src="192.0.2.1", dst="198.51.100.2")
         / TCP(sport=12345, dport=443, flags="S")
         / Raw(load=b"payload must not be stored")
     )
     tcp.time = 1_700_000_000.123456
-    udp = Ether() / IPv6(src="2001:db8::1", dst="2001:db8::2") / UDP(sport=5353, dport=53)
+    udp = (
+        Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+        / IPv6(src="2001:db8::1", dst="2001:db8::2")
+        / UDP(sport=5353, dport=53)
+    )
     udp.time = 1_700_000_001.123456
-    arp = Ether() / ARP()
+    arp = Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02") / ARP()
     arp.time = 1_700_000_002.123456
     return [tcp, udp, arp]
 

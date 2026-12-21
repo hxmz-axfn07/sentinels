@@ -88,6 +88,10 @@ export default function PipelinePanel({
       .then(([modelPage, pipelineSummary]) => {
         if (!active) return;
         setModels(modelPage.items);
+        if (modelPage.items.length > 0) {
+          setStages(["flows", "detection", "inference", "hybrid"]);
+          setModelId(String(modelPage.items[0].id));
+        }
         setSummary(pipelineSummary);
         setRun(pipelineSummary.latest_run);
       })
@@ -195,6 +199,11 @@ export default function PipelinePanel({
             Select stages explicitly. Existing completed outputs are reused; the
             pipeline never trains a model. Each stage commits independently, so
             a failed later stage does not erase completed earlier results.
+          </p>
+          <p className="mt-2 max-w-3xl text-xs leading-5 text-slate-400">
+            Upload parses packets only. Rule findings, ML anomalies, and hybrid
+            assessments appear after their stages complete. ML and hybrid need a
+            trained model; no model is trained automatically.
           </p>
         </div>
         {run && (

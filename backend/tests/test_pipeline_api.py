@@ -18,6 +18,7 @@ from app.models.anomaly import AnomalyResult
 from app.models.flow import NetworkFlow
 from app.models.hybrid import HybridAssessment
 from app.models.pipeline import PipelineRun, PipelineStageExecution
+from app.services.evaluation.demo_captures import generate_demo_captures
 
 
 @pytest.fixture
@@ -231,6 +232,98 @@ def test_complete_pipeline_uses_an_explicit_trained_model_and_persists_each_stag
         assert assessment.detection_run_id == result["detection_run_id"]
     finally:
         db.close()
+
+    dashboard = pipeline_client.get("/api/v1/dashboard/overview")
+    assert dashboard.status_code == 200, dashboard.text
+    overview = dashboard.json()
+    assert overview["packet_count"] == 2
+    assert overview["flow_count"] == 25
+    assert overview["ml_analysis_count"] == 1
+    assert overview["hybrid_assessment_count"] == 1
+    assert sum(overview["severity_counts"].values()) == 1
+    latest = next(
+        item for item in overview["recent_analyses"] if item["id"] == target_analysis_id
+    )
+    assert latest["flow_count"] == 1
+    assert latest["ml_status"] == "completed"
+    assert latest["hybrid_status"] == "completed"
+
+    events = pipeline_client.get(
+        "/api/v1/events", params={"analysis_id": target_analysis_id, "limit": 100}
+    )
+    assert events.status_code == 200, events.text
+    assert any(
+        item["event_type"] == "hybrid_assessment" for item in events.json()["items"]
+    )
+
+
+def test_repeatable_synthetic_pcap_demo_runs_through_upload_and_persisted_pipeline(
+    pipeline_client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "upload_storage_dir", tmp_path / "captures")
+    benign_path, attack_path = generate_demo_captures(tmp_path / "demo")
+
+    with benign_path.open("rb") as capture:
+        benign_response = pipeline_client.post(
+            "/api/v1/analyses/upload",
+            files={"file": (benign_path.name, capture, "application/octet-stream")},
+        )
+    assert benign_response.status_code == 201, benign_response.text
+    benign = benign_response.json()
+    assert benign["status"] == "completed"
+    assert benign["packet_count"] > 0
+
+    flow_run = pipeline_client.post(
+        f"/api/v1/analyses/{benign['id']}/pipeline/runs",
+        json={"stages": ["flows"]},
+    )
+    assert flow_run.status_code == 201, flow_run.text
+    assert flow_run.json()["status"] == "completed"
+    assert flow_run.json()["stages"][0]["result_summary"]["flow_count"] >= 20
+
+    model = pipeline_client.post(
+        "/api/v1/ml/models/train",
+        json={"analysis_ids": [benign["id"]], "n_estimators": 50, "random_seed": 17},
+    )
+    assert model.status_code == 201, model.text
+
+    with attack_path.open("rb") as capture:
+        attack_response = pipeline_client.post(
+            "/api/v1/analyses/upload",
+            files={"file": (attack_path.name, capture, "application/octet-stream")},
+        )
+    assert attack_response.status_code == 201, attack_response.text
+    attack = attack_response.json()
+    assert attack["status"] == "completed"
+
+    pipeline = pipeline_client.post(
+        f"/api/v1/analyses/{attack['id']}/pipeline/runs",
+        json={
+            "stages": ["flows", "detection", "inference", "hybrid"],
+            "model_id": model.json()["id"],
+        },
+    )
+    assert pipeline.status_code == 201, pipeline.text
+    result = pipeline.json()
+    assert result["status"] == "completed"
+    assert [stage["status"] for stage in result["stages"]] == ["completed"] * 4
+
+    findings = pipeline_client.get(
+        f"/api/v1/analyses/{attack['id']}/findings", params={"limit": 50}
+    )
+    assert findings.status_code == 200, findings.text
+    assert any(item["rule_id"] == "PORT_SCAN" for item in findings.json()["items"])
+    events = pipeline_client.get(
+        "/api/v1/events", params={"analysis_id": attack["id"], "limit": 100}
+    )
+    assert events.status_code == 200, events.text
+    rule_event = next(
+        item for item in events.json()["items"] if item["event_type"] == "rule_finding"
+    )
+    detail = pipeline_client.get(f"/api/v1/events/{rule_event['event_id']}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["evidence"]
+    assert detail.json()["related_flow_ids"]
 
 
 def _add_analysis(client: TestClient, *, with_flow: bool, flow_total: int = 1) -> int:
