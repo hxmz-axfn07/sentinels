@@ -176,6 +176,17 @@ export function SentinelApplication() {
     }
   }
 
+  async function refreshSelectedAnalysis() {
+    const [, analysisPage] = await Promise.all([
+      refreshOverview(),
+      getAnalyses(),
+    ]);
+    setAnalyses(analysisPage.items);
+    if (validAnalysisId && parsedAnalysisId !== null) {
+      await selectAnalysis(parsedAnalysisId);
+    }
+  }
+
   async function loadHistoryPage(nextOffset: number) {
     setLoading(true);
     setPageError(null);
@@ -1500,7 +1511,7 @@ export function SentinelApplication() {
             <PipelinePanel
               analysis={routeAnalysis}
               detectionSummary={detectionSummary}
-              onResultsChanged={refreshOverview}
+              onResultsChanged={refreshSelectedAnalysis}
             />
           </div>
         )}

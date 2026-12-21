@@ -19,7 +19,7 @@ This demonstration uses deterministic synthetic PCAPs generated from Sentinel's 
 | Step | Action | Explain |
 | --- | --- | --- |
 | 1 | Open Overview. Point out that empty ML/hybrid values say they are unavailable until those stages complete. | Upload parses packets. It does not run the rule, ML, or hybrid stages. A dash is not a zero-risk result. |
-| 2 | Upload the synthetic benign PCAP. Open its analysis, then open **Pipeline** and run **Generate bidirectional flows**. | Show the persisted packet count and generated flow count. |
+| 2 | Upload the synthetic benign PCAP. Open its analysis, then open **Flows** and generate bidirectional flows. | Show the persisted packet count and generated flow count. |
 | 3 | Open **ML** for the benign analysis. Select that analysis and train the model with the default settings. | Training is explicit and unsupervised; the selected capture is not automatically assumed benign by the system. The fixture's known recipe is benign for this controlled demo. |
 | 4 | Upload the synthetic port-scan PCAP. Open its analysis and **Pipeline**. With the trained model available, all four stages are preselected. Run them and inspect each stage status. | The pipeline persists flows, rule findings, per-flow inference, and hybrid assessment. It never trains a model implicitly. A failed stage leaves the overall run failed. |
 | 5 | Open **Overview** and refresh. Follow the analysis row into **Rules**, **ML**, and **Hybrid**. | Counts come from persisted results. ML anomalies and hybrid scores are model/analysis-relative; scores are not probabilities. |
