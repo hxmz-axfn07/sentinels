@@ -429,7 +429,7 @@ export function SentinelApplication() {
   return (
     <main className="min-h-screen bg-ink text-slate-100">
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-6 py-6 sm:px-10">
-        <header className="flex items-center justify-between border-b border-line pb-5">
+        <header className="flex items-center justify-between pb-3">
           <Link
             className="flex items-center gap-3"
             to="/"
@@ -463,7 +463,6 @@ export function SentinelApplication() {
           <ul className="flex min-w-max gap-2 text-xs text-slate-300">
             {(
               [
-                ["Overview", "/", true],
                 ["Upload", "/upload", true],
                 ["Analyses", "/analyses", false],
                 ["Security events", "/events", false],
@@ -507,10 +506,7 @@ export function SentinelApplication() {
           <section id="overview" className="py-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-signal">
-                  Persisted analysis · all-time
-                </p>
-                <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+                <h1 className="text-3xl font-semibold tracking-tight">
                   Security overview
                 </h1>
                 <p className="mt-2 text-sm text-slate-400">
@@ -683,11 +679,8 @@ export function SentinelApplication() {
                     <ul className="mt-3 divide-y divide-line">
                       {overview.recent_high_priority_findings.map((finding) => (
                         <li key={finding.id}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void selectAnalysis(finding.analysis_id)
-                            }
+                          <Link
+                            to={`/analyses/${finding.analysis_id}/rules`}
                             className="flex w-full flex-wrap items-center justify-between gap-3 py-3 text-left hover:text-signal"
                           >
                             <span>
@@ -708,7 +701,7 @@ export function SentinelApplication() {
                             >
                               {finding.severity}
                             </span>
-                          </button>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -727,12 +720,6 @@ export function SentinelApplication() {
                         Open an analysis to inspect its stored results.
                       </p>
                     </div>
-                    <Link
-                      to="/analyses"
-                      className="text-xs text-signal hover:underline"
-                    >
-                      Full history
-                    </Link>
                   </div>
                   {overview.recent_analyses.length ? (
                     <div className="mt-3 divide-y divide-line">
@@ -780,9 +767,6 @@ export function SentinelApplication() {
         {route.page === "upload" && (
           <>
             <section id="upload" className="py-10">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-signal">
-                Offline capture analysis
-              </p>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 PCAP ingestion
               </h1>
@@ -982,10 +966,7 @@ export function SentinelApplication() {
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-widest text-slate-500">
-                  Analysis #{selectedAnalysis.id}
-                </p>
-                <h2 className="mt-2 text-lg font-semibold">
+                <h2 className="text-lg font-semibold">
                   {selectedAnalysis.original_filename}
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">
@@ -1654,83 +1635,37 @@ function Breadcrumbs({
   analysis: Analysis | null;
 }) {
   const analysisId = route.params.analysisId;
+  const isAnalysisRoute = Boolean(analysisId);
+  const isEventDetail = route.page === "event";
+  const isIncidentDetail = route.page === "incident";
+  if (!isAnalysisRoute && !isEventDetail && !isIncidentDetail) return null;
+
   return (
-    <nav aria-label="Breadcrumb" className="py-4 text-xs text-slate-500">
+    <nav aria-label="Breadcrumb" className="py-3 text-xs text-slate-500">
       <ol className="flex flex-wrap items-center gap-2">
-        <li>
-          <Link className="hover:text-signal" to="/">
-            Overview
-          </Link>
-        </li>
-        {analysisId ? (
+        {isAnalysisRoute ? (
           <>
-            <li aria-hidden="true">/</li>
             <li>
               <Link className="hover:text-signal" to="/analyses">
                 Analyses
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li>
-              <Link
-                className="hover:text-signal"
-                to={`/analyses/${analysisId}`}
-              >
-                {analysis
-                  ? `#${analysis.id} · ${analysis.original_filename}`
-                  : `Analysis #${analysisId}`}
-              </Link>
-            </li>
-          </>
-        ) : route.page === "event" || route.page === "events" ? (
-          <>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link className="hover:text-signal" to="/events">
-                Security events
-              </Link>
-            </li>
-          </>
-        ) : route.page === "incident" || route.page === "incidents" ? (
-          <>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link className="hover:text-signal" to="/incidents">
-                Incidents
-              </Link>
-            </li>
-            {route.page === "incident" && (
-              <>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-slate-300">
-                  Incident #{route.params.incidentId}
-                </li>
-              </>
-            )}
-          </>
-        ) : route.page !== "overview" ? (
-          <>
-            <li aria-hidden="true">/</li>
             <li aria-current="page" className="text-slate-300">
-              {route.title}
+              {analysis
+                ? `Analysis #${analysis.id}`
+                : `Analysis #${analysisId}`}
             </li>
           </>
-        ) : null}
-        {analysisId && (
-          <>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-slate-300">
-              {route.title}
-            </li>
-          </>
-        )}
-        {route.page === "event" && (
-          <>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-slate-300">
-              Event details
-            </li>
-          </>
+        ) : (
+          <li>
+            <Link
+              className="hover:text-signal"
+              to={isEventDetail ? "/events" : "/incidents"}
+            >
+              {isEventDetail ? "Security events" : "Incidents"}
+            </Link>
+          </li>
         )}
       </ol>
     </nav>
@@ -1797,14 +1732,9 @@ function AnalysisDetails({
   }
   return (
     <section className="rounded-2xl border border-line bg-panel/70 p-6">
-      <p className="text-xs uppercase tracking-widest text-signal">
-        Analysis details
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold">
-        {analysis.original_filename}
-      </h1>
+      <h1 className="text-2xl font-semibold">{analysis.original_filename}</h1>
       <p className="mt-2 text-sm text-slate-400">
-        Analysis #{analysis.id} · {analysis.capture_format.toUpperCase()} ·{" "}
+        {analysis.capture_format.toUpperCase()} ·{" "}
         {formatBytes(analysis.file_size_bytes)} · {analysis.packet_count}{" "}
         packets
       </p>
@@ -1820,10 +1750,6 @@ function AnalysisDetails({
           {analysis.error_message}
         </p>
       )}
-      <p className="mt-6 text-sm text-slate-400">
-        Choose a section above to inspect this analysis and its persisted
-        detection results.
-      </p>
     </section>
   );
 }

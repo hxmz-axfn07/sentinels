@@ -190,10 +190,7 @@ export default function IncidentManagement({
     <section className="py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-signal">
-            Analyst investigation
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold">
+          <h1 className="text-3xl font-semibold">
             {incidentId
               ? (detail?.title ?? `Incident #${incidentId}`)
               : "Incidents"}
@@ -203,14 +200,7 @@ export default function IncidentManagement({
             remain unchanged.
           </p>
         </div>
-        {incidentId ? (
-          <button
-            onClick={() => navigate("/incidents")}
-            className="rounded-lg border border-line px-3 py-2 text-sm"
-          >
-            All incidents
-          </button>
-        ) : (
+        {!incidentId && (
           <button
             onClick={() => setShowCreate(true)}
             className="rounded-lg bg-signal px-3 py-2 text-sm font-semibold text-ink"
@@ -525,15 +515,26 @@ export default function IncidentManagement({
                           ? ` · model score ${ev.anomaly_score} (not probability)`
                           : ""}
                       </p>
-                      {ev.flow_ids.map((flow) => (
-                        <Link
-                          key={flow}
-                          className="mr-3 mt-2 inline-block text-xs text-signal"
-                          to={`/analyses/${ev.analysis_id}/flows`}
-                        >
-                          Flow {flow.slice(0, 12)}…
-                        </Link>
-                      ))}
+                      {ev.flow_ids.length > 0 && (
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                          <span className="font-mono text-slate-500">
+                            {ev.flow_ids
+                              .slice(0, 3)
+                              .map((flow) => flow.slice(0, 12))
+                              .join(" · ")}
+                            {ev.flow_ids.length > 3
+                              ? ` · +${ev.flow_ids.length - 3}`
+                              : ""}
+                          </span>
+                          <Link
+                            className="text-signal"
+                            to={`/analyses/${ev.analysis_id}/flows`}
+                          >
+                            View {ev.flow_ids.length} related flow
+                            {ev.flow_ids.length === 1 ? "" : "s"}
+                          </Link>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -606,20 +607,10 @@ export default function IncidentManagement({
             onSubmit={submitCreate}
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-panel p-5 shadow-xl"
           >
-            <div className="flex justify-between">
+            <div>
               <h2 className="text-lg font-semibold">
                 {incidentId ? "Attach evidence" : "Create incident"}
               </h2>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => {
-                  setShowCreate(false);
-                  if (initialEventIds.length) onDraftConsumed();
-                }}
-              >
-                ×
-              </button>
             </div>
             {!incidentId && (
               <>
@@ -695,7 +686,10 @@ export default function IncidentManagement({
               <button
                 type="button"
                 className="rounded border border-line px-3 py-2 text-xs"
-                onClick={() => setShowCreate(false)}
+                onClick={() => {
+                  setShowCreate(false);
+                  if (initialEventIds.length) onDraftConsumed();
+                }}
               >
                 Cancel
               </button>

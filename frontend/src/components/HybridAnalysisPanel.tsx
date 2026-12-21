@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import type { Analysis } from "../api/analyses";
 import type { DetectionSummary } from "../api/detections";
 import {
@@ -208,10 +207,7 @@ export default function HybridAnalysisPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-signal">
-            Hybrid prioritization
-          </p>
-          <h2 className="mt-1 text-base font-semibold">
+          <h2 className="text-base font-semibold">
             Correlated risk assessment
           </h2>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-500">
@@ -426,7 +422,6 @@ export default function HybridAnalysisPanel({
                     <EvidencePanel
                       page={evidence}
                       loading={evidenceLoading}
-                      analysisId={analysis.id}
                       offset={evidenceOffset}
                       onPage={(offset) => void loadEvidence(group.id, offset)}
                     />
@@ -487,13 +482,11 @@ export default function HybridAnalysisPanel({
 function EvidencePanel({
   page,
   loading,
-  analysisId,
   offset,
   onPage,
 }: {
   page: HybridEvidenceList | null;
   loading: boolean;
-  analysisId: number;
   offset: number;
   onPage: (offset: number) => void;
 }) {
@@ -516,30 +509,19 @@ function EvidencePanel({
               {item.source}
             </span>
             {item.source === "rule" ? (
-              <Link
-                className="text-signal underline"
-                to={`/analyses/${analysisId}/rules`}
-              >
+              <span className="text-slate-200">
                 {item.rule_name} · finding #{item.detection_finding_id}
-              </Link>
+              </span>
             ) : (
-              <Link
-                className="text-signal underline"
-                to={`/analyses/${analysisId}/ml`}
-              >
+              <span className="text-slate-200">
                 Anomaly result #{item.anomaly_result_id}
-              </Link>
+              </span>
             )}
             {item.flow_id && (
-              <Link
-                className="font-mono text-slate-400 underline"
-                to={`/analyses/${analysisId}/flows`}
-                title={item.flow_id}
-              >
+              <span className="font-mono text-slate-400" title={item.flow_id}>
                 Flow {item.flow_id.slice(0, 12)}…
-              </Link>
+              </span>
             )}
-            <span className="text-slate-500">Analysis #{analysisId}</span>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
             {item.rule_id

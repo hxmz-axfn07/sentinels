@@ -67,6 +67,14 @@ export default function MonitoringAnalytics({
   const [detailError, setDetailError] = useState<string | null>(null);
   const [selectedEventIds, setSelectedEventIds] = useState<string[]>([]);
   const dateRangeError = getDateRangeError(recordedAfter, recordedBefore);
+  const hasEventFilters = Boolean(
+    eventType ||
+    severity ||
+    protocol ||
+    recordedAfter ||
+    recordedBefore ||
+    analysisId !== "",
+  );
   const [comparisonIds, setComparisonIds] = useState<number[]>([]);
   const [comparison, setComparison] = useState<AnalysisComparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
@@ -188,7 +196,6 @@ export default function MonitoringAnalytics({
       {(view === "traffic" || view === "all") && (
         <section id="traffic-analytics" className="scroll-mt-24 py-8">
           <SectionHeading
-            eyebrow="Historical capture analytics"
             title="Traffic analytics"
             description="Aggregates are calculated from persisted packet metadata and flows for one selected capture. This is not live monitoring."
           />
@@ -466,8 +473,7 @@ export default function MonitoringAnalytics({
       {(view === "events" || view === "event" || view === "all") && (
         <section id="security-events" className="scroll-mt-24 py-8">
           <SectionHeading
-            eyebrow="Persisted detections"
-            title="Security event feed"
+            title="Security events"
             description="Rule findings, per-flow ML anomaly indicators, and hybrid assessments remain distinct event types. Recorded timestamps refer to the source record, not capture time."
           />
           {view !== "event" && (
@@ -566,21 +572,23 @@ export default function MonitoringAnalytics({
                     ))}
                   </select>
                 </label>
-                <button
-                  type="button"
-                  className="rounded-md border border-line px-3 py-2 text-xs hover:border-signal"
-                  onClick={() => {
-                    setEventType("");
-                    setSeverity("");
-                    setProtocol("");
-                    setRecordedAfter("");
-                    setRecordedBefore("");
-                    setAnalysisId("");
-                    setEventOffset(0);
-                  }}
-                >
-                  Reset filters
-                </button>
+                {hasEventFilters && (
+                  <button
+                    type="button"
+                    className="rounded-md border border-line px-3 py-2 text-xs hover:border-signal"
+                    onClick={() => {
+                      setEventType("");
+                      setSeverity("");
+                      setProtocol("");
+                      setRecordedAfter("");
+                      setRecordedBefore("");
+                      setAnalysisId("");
+                      setEventOffset(0);
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                )}
                 {onCreateIncident && selectedEventIds.length > 0 ? (
                   <button
                     type="button"
@@ -695,14 +703,6 @@ export default function MonitoringAnalytics({
                                     {item.context_note}
                                   </span>
                                 ) : null}
-                                {item.flow_id ? (
-                                  <Link
-                                    className="mt-1 block break-all font-sans text-[10px] text-signal underline"
-                                    to={`/analyses/${item.analysis_id}/flows`}
-                                  >
-                                    Flow {item.flow_id.slice(0, 12)}…
-                                  </Link>
-                                ) : null}
                               </>
                             ) : (
                               <span className="font-sans text-slate-500">
@@ -739,7 +739,7 @@ export default function MonitoringAnalytics({
                             </button>
                             {item.event_type === "ml_anomaly" ? (
                               <span className="mt-1 block break-words text-[10px] text-slate-500">
-                                Flow {item.flow_id ?? "unavailable"} · model{" "}
+                                Model{" "}
                                 {item.model_version ?? "version unavailable"}
                               </span>
                             ) : null}
@@ -826,15 +826,15 @@ export default function MonitoringAnalytics({
                 {JSON.stringify(detail.evidence, null, 2)}
               </pre>
               <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                {detail.related_flow_ids.map((id) => (
+                {detail.related_flow_ids.length > 0 && (
                   <Link
-                    key={id}
                     to={`/analyses/${detail.event.analysis_id}/flows`}
                     className="text-signal hover:underline"
                   >
-                    Open related flows · {id.slice(0, 12)}…
+                    Open {detail.related_flow_ids.length} related flow
+                    {detail.related_flow_ids.length === 1 ? "" : "s"}
                   </Link>
-                ))}
+                )}
                 {detail.related_flow_ids.length === 0 ? (
                   <button
                     type="button"
@@ -862,7 +862,6 @@ export default function MonitoringAnalytics({
       {(view === "compare" || view === "all") && (
         <section id="analysis-comparison" className="scroll-mt-24 py-8">
           <SectionHeading
-            eyebrow="Independent analysis records"
             title="Analysis comparison"
             description="Compare two to five completed captures. Missing stages remain unavailable rather than being shown as zero."
           />
@@ -980,20 +979,15 @@ export default function MonitoringAnalytics({
 }
 
 function SectionHeading({
-  eyebrow,
   title,
   description,
 }: {
-  eyebrow: string;
   title: string;
   description: string;
 }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-signal">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
         {description}
       </p>

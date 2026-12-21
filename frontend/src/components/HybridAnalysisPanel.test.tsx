@@ -93,15 +93,9 @@ describe("HybridAnalysisPanel", () => {
       await screen.findByText("Original evidence snapshot"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", {
-        name: "Synthetic port probing · finding #31",
-      }),
-    ).toHaveAttribute("href", "/analyses/7/rules");
+      screen.getByText("Synthetic port probing · finding #31"),
+    ).toBeInTheDocument();
     expect(screen.getByText(/synthetic rule evidence/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /finding #31/ })).toHaveAttribute(
-      "href",
-      "/analyses/7/rules",
-    );
   });
 
   it("shows selection errors and prevents running without prerequisites", async () => {

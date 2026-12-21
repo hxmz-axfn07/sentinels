@@ -255,6 +255,12 @@ describe("SENTINEL PCAP analysis", () => {
     expect(
       await screen.findByRole("heading", { name: "PCAP ingestion" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Breadcrumb" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Main navigation" }),
+    ).not.toHaveTextContent("Overview");
     expect(screen.getByTestId("current-path")).toHaveTextContent("/upload");
     expect(screen.getByRole("link", { name: "Upload" })).toHaveAttribute(
       "aria-current",
@@ -286,9 +292,9 @@ describe("SENTINEL PCAP analysis", () => {
     expect(
       screen.getByRole("navigation", { name: "Analysis 5 navigation" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Breadcrumb" }),
-    ).toHaveTextContent("#5 · synthetic.pcap");
+    const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(breadcrumb).toHaveTextContent("Analysis #5");
+    expect(breadcrumb).not.toHaveTextContent("Packets");
   });
 
   it("shows clear invalid analysis, invalid event, and unknown route states", async () => {

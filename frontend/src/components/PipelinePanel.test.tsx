@@ -96,10 +96,9 @@ describe("pipeline panel", () => {
     });
     expect(await screen.findByText("Run #4 stage history")).toBeInTheDocument();
     expect(screen.getByText("finding count: 0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Rule findings" })).toHaveAttribute(
-      "href",
-      "/analyses/7/rules",
-    );
+    expect(
+      screen.queryByRole("navigation", { name: "Pipeline result sections" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows backend prerequisite errors", async () => {

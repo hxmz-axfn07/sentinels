@@ -139,10 +139,7 @@ export default function EvaluationPage({
     <section className="py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-signal">
-            Reproducible evaluation
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold">Detection evaluation</h1>
+          <h1 className="text-3xl font-semibold">Detection evaluation</h1>
           <p className="mt-2 max-w-3xl text-sm text-slate-400">
             Runs use labeled synthetic captures and the existing detection
             engines. These results do not establish real-world accuracy.
@@ -321,9 +318,6 @@ function EvaluationReport({
               : "—"}
           </p>
         </div>
-        <Link className="text-sm text-signal hover:underline" to="/evaluation">
-          All runs
-        </Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <SummaryCard

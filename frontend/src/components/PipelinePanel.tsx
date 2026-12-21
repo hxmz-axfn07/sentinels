@@ -189,10 +189,7 @@ export default function PipelinePanel({
     <section className="mt-6 rounded-2xl border border-line bg-panel/70 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-signal">
-            Orchestration
-          </p>
-          <h2 className="mt-1 text-base font-semibold">
+          <h2 className="text-base font-semibold">
             End-to-end analysis pipeline
           </h2>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-500">
@@ -367,41 +364,6 @@ export default function PipelinePanel({
               run.
             </p>
           )}
-          <nav
-            aria-label="Pipeline result sections"
-            className="mt-3 flex flex-wrap gap-3 text-xs"
-          >
-            <Link
-              to={`/analyses/${analysisId}/packets`}
-              className="text-signal underline"
-            >
-              Packets
-            </Link>
-            <Link
-              to={`/analyses/${analysisId}/flows`}
-              className="text-signal underline"
-            >
-              Flows
-            </Link>
-            <Link
-              to={`/analyses/${analysisId}/rules`}
-              className="text-signal underline"
-            >
-              Rule findings
-            </Link>
-            <Link
-              to={`/analyses/${analysisId}/ml`}
-              className="text-signal underline"
-            >
-              ML results
-            </Link>
-            <Link
-              to={`/analyses/${analysisId}/hybrid`}
-              className="text-signal underline"
-            >
-              Hybrid assessment
-            </Link>
-          </nav>
         </div>
       )}
       {summary?.status === "not_started" && !run && !loading && (
